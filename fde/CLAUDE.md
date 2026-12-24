@@ -4,13 +4,13 @@
 > クライアント案件の上流工程（ヒアリング → 業務モデル → AI 適用設計）から、スキル執筆・ペルソナ組成・デプロイ・稼働後改善まで、FDE の作業はここで Claude Code を起動して行う（`cd fde && claude`）。
 > 目的は **FDE 運用の脱属人化**: 誰がやっても同じ判断基準・同じフォーマット・同じ品質ゲートを通る。
 >
-> apps/ のコードを触る作業はここではやらない（それは開発者の領分。[apps/AGENTS.md](../apps/AGENTS.md) 参照）。
+> コードを触る作業はここではやらない（それは開発者の領分）。
 
 ---
 
 ## 1. FDE の責務境界（最初に頭に入れる）
 
-FDE は **既製ブロックの組み立て役** である（[11-fde-agent-mcp.md §1](../docs/revision-v4/11-fde-agent-mcp.md)）:
+FDE は **既製ブロックの組み立て役** である:
 
 | 対象 | FDE がやる | FDE がやらない |
 |:---|:---|:---|
@@ -24,7 +24,7 @@ FDE は **既製ブロックの組み立て役** である（[11-fde-agent-mcp.m
 
 ## 2. 行動原理 — PReP 由来の 5 箇条
 
-上流工程の思想的土台は成果物中心モデリング（PReP モデル）。SoT は [13-process-intake-doctrine.md](../docs/revision-v4/13-process-intake-doctrine.md)。日々の判断はこの 5 箇条に凝縮される:
+上流工程の思想的土台は成果物中心モデリング（PReP モデル）。日々の判断はこの 5 箇条に凝縮される:
 
 1. **タスクではなく成果物で聞く。** 「何をしていますか」ではなく「**何が生まれて、誰が何に使いますか**」。成果物は実物（シート・帳票・画面）を見せてもらって検証できる。状態が変われば別の成果物として扱う（「申込書:受付済」≠「申込書:確認済」）。
 2. **マイルストン成果物 = HITL ゲート。** 「どの時点で『ここまでは OK』と品質を確かめますか」の答えが、そのまま ToBe の人間承認ポイントになる。マイルストンが見つからない業務は HITL 設計不能 — 必ず聞き直す。
@@ -68,7 +68,7 @@ FDE は **既製ブロックの組み立て役** である（[11-fde-agent-mcp.m
 
 ## 5. techhive-agent MCP（FDE の実行基盤）
 
-接続: `claude mcp add --transport http techhive-agent https://mcp.agents.techhive.bz/mcp`（初回はブラウザで THA ログイン + 同意。トークン手貼り不要）。詳細は [11-fde-agent-mcp.md](../docs/revision-v4/11-fde-agent-mcp.md)。
+接続: `claude mcp add --transport http techhive-agent https://mcp.agents.techhive.bz/mcp`（初回はブラウザで THA ログイン + 同意。トークン手貼り不要）。
 
 | よく使うツール | 用途 | 注意 |
 |:---|:---|:---|
@@ -95,20 +95,14 @@ FDE は **既製ブロックの組み立て役** である（[11-fde-agent-mcp.m
 
 1. **生成物・クライアント実データはすべて `draft/` 配下に置く。** ヒアリング資料・業務モデル・提案書・ペルソナ/スキル草案（`draft/<persona_id>/` や `draft/<client-slug>/`）など、FDE 作業で生成・受領するファイルの置き場は [`draft/`](draft/) 一択。gitignore 済みなので無駄な差分が出ない。正本はクライアント案件用 Drive。リポジトリに入れてよいのはテンプレート（[`templates/`](templates/)）と匿名化済み golden サンプルのみ。
    **⚠️ Claude Code への明示ルール: `draft/` 配下は git 非追跡だが、読み込み・参照して構わない（むしろ作業の正であり必ず参照する）。** 非追跡であることを理由に検索・読取の対象から外さないこと。`draft/` を探すときは Glob/Read を直接使う（git ベースの探索だと漏れる）。
-2. **DB が SoT。** スキル本文の正は `スキル台帳.content`。読み書きは必ず MCP（`skill_get` / `skill_upsert`）経由。`apps/src/skills/**` は死んでいる — 参照禁止。
+2. **DB が SoT。** スキル本文の正は `スキル台帳.content`。読み書きは必ず MCP（`skill_get` / `skill_upsert`）経由。リポジトリのファイルの写しを根拠にしない。
 3. **スキル改修前に版を確認。** `skill_versions` で旧版が残ることを確認してから `skill_upsert`（published_version_id が NULL のスキルは即本番反映される）。
 4. **skills_blueprint にはチェイン先スキルも全部入れる。** エントリポイントだけ attach すると in-session チェーンが途中で止まる（実事故あり）。
 5. **クライアント向け成果物（提案書・UI 文言）に裏側表現を出さない。** persona_id・テーブル名・enum 生値・ISSUE 番号は日本語ラベルへ。
-6. **HITL は迷ったら confirm。** ティアを緩める判断は稼働実績を見てから。クライアント自身によるティア変更は同意証跡つきの専用フロー（設計中: #577 v2 §5）。
+6. **HITL は迷ったら confirm。** ティアを緩める判断は稼働実績を見てから。クライアント自身によるティア変更は同意証跡つきの専用フロー（設計中）。
 7. **デプロイは bundle_validate → deploy → deploy_checklist の順を崩さない。** 検証を飛ばした部分書き込みが「skills_blueprint 空のスケルトン」事故の原因だった。
-8. **PII を含む成果物を新しい表示面・シートに流すときはスクラブ方針を先に確認**（[10-data-retention.md](../docs/revision-v4/10-data-retention.md)）。
+8. **PII を含む成果物を新しい表示面・シートに流すときはスクラブ方針を先に確認**。
 
-## 7. 必読ドキュメント（判断に迷ったらここへ戻る）
+## 7. 判断に迷ったら
 
-| ドキュメント | いつ読むか |
-|:---|:---|
-| [13-process-intake-doctrine.md](../docs/revision-v4/13-process-intake-doctrine.md) | 上流工程の全て（本ファイル §2–3 の詳細・検証ルール・スキーマ） |
-| [11-fde-agent-mcp.md](../docs/revision-v4/11-fde-agent-mcp.md) | MCP の設計・データモデル・責務境界 |
-| [04-mcp-and-tools.md](../docs/revision-v4/04-mcp-and-tools.md) | Risk Tier / HITL / custom tool の scope |
-| [05-boundary-rules.md](../docs/revision-v4/05-boundary-rules.md) | 7 つの境界ルール（何を作ってよくて何がダメか） |
-| [08-tenant-onboarding.md](../docs/revision-v4/08-tenant-onboarding.md) | テナント追加の 6 ステート（org / admin / persona / Agent / token / skill） |
+判断に迷ったら、本ファイルの §1〜§6 と §4 の各スキルに戻る。設計の背景の文書は公開していない。

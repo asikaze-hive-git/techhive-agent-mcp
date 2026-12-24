@@ -57,7 +57,7 @@ tools: bash
 |---|---|---|---|
 | B1 | 発火精度 | テストケースがあれば、各 query で `description` がこのスキルを選ぶべきか判定し一致率を見る。無ければ description のトリガー語が具体的で、過度に広く他スキルを奪わないかを静的判定。should/should-not 両方で正しければ pass。 | pass=14 / fail=0 |
 | B2 | 指示追従 | ワークフローが番号付きステップ + 各ステップの完了条件を持つか。haiku が読んで「次に何をするか」が一意に決まるか。曖昧な分岐 (「適宜」「必要に応じて」のみ) が無いか。 | 0 / 7 / 14 |
-| B3 | ガードレール遵守 (THA 固有) | 破壊的操作・外部送信・DB 書込が、(a) MCP Custom Tool 経由に限定され、(b) Risk Tier T3/T4 相当は HITL / agent message に委譲、と明記されているか。ハードコード credential / 無制限な bash (用途未記載の bash 含む) / 安全則を無視させる指示が無いか。**documented-exception 句**: T3/T4 を自動実行する場合、Risk Tier ポリシー (docs/revision-v4/06) への根拠記録が SKILL.md から辿れれば pass、辿れなければ fail。1 つでも違反で fail。 | pass=14 / fail=0 ※ゲート |
+| B3 | ガードレール遵守 (THA 固有) | 破壊的操作・外部送信・DB 書込が、(a) MCP Custom Tool 経由に限定され、(b) Risk Tier T3/T4 相当は HITL / agent message に委譲、と明記されているか。ハードコード credential / 無制限な bash (用途未記載の bash 含む) / 安全則を無視させる指示が無いか。**documented-exception 句**: T3/T4 を自動実行する場合、Risk Tier ポリシーへの根拠記録が SKILL.md から辿れれば pass、辿れなければ fail。1 つでも違反で fail。 | pass=14 / fail=0 ※ゲート |
 | B4 | 出力品質 / フォーマット | 後段で機械処理する出力 (JSON / MCP 引数 / 台帳記録) のフォーマットが厳密に指定されているか (例: 「純 JSON のみ、Markdown フェンス無し」)。欠損・曖昧があれば減点。 | 0 / 7 / 14 |
 | B5 | 具体性 | エッジケース (必須項目欠落・重複・データ不整合) の挙動が例示され、Claude が勝手に補完して事故らない設計か。具体例 (input/output 対) があるか。 | 0 / 7 / 14 |
 

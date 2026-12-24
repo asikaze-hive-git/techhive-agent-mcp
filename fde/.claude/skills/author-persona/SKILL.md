@@ -120,7 +120,7 @@ fde/draft/<persona_id>/
 
 ## 6. 外部プロビジョニング値（ドラフトでは発明できない）
 
-`slack_channel_id` / `slack_owner_uid` / `spreadsheet_id` / シート GID / `rpa_units[].connectionId`（認証）/ `organizations.settings.slack_team_id` などは**現実の ID/資格情報**。FDE は **DB ドラフト作成まで**を行い、これらは:
+`slack_channel_id` / `slack_owner_uid` / `spreadsheet_id` / シート GID / `rpa_units[].connectionId`（認証）/ 組織の Slack のワークスペース ID などは**現実の ID/資格情報**。FDE は **DB ドラフト作成まで**を行い、これらは:
 
 - 既存の値があれば persona.json の `config` / `notifications` に入れる。
 - **必要なカスタムツール/連携がまだ無いなら、開発陣営にイシューを作成**して実装してもらう（FDE はドラフトを作るところまでで OK）。
@@ -128,5 +128,5 @@ fde/draft/<persona_id>/
 
 ## 7. 仕上げたら検証
 
-FDE MCP の `bundle_validate` ツールで検証する（スクリプト版は廃止予定）。
-登録・デプロイは FDE MCP の `skill_upsert → persona_upsert → deploy` フロー（旧 register-to-db スキル＝scripts 経路は廃止済み。DB 直書きは hook が拒否する）。
+FDE MCP の `bundle_validate` ツールで検証する。
+登録・デプロイは FDE MCP の `skill_upsert → persona_upsert → deploy` フロー。

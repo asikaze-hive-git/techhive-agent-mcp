@@ -43,5 +43,5 @@ pnpm generate:manifest
 
 ## 関連
 
-- 上流の設計 SoT: 非公開の社内 monorepo 側の設計書（`docs/revision-v4/` 配下）
+- 上流の設計 SoT: 非公開の社内 monorepo 側の設計書
 - 提案窓口の運用: [CONTRIBUTING.md](./CONTRIBUTING.md)
