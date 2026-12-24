@@ -54,7 +54,7 @@ THA の MCP エンドポイントを叩く呼び出しは、ただのコード�
 - 対象: `credential_get` / `recruiting_job_lookup` / `gsheet_insert` / `gsheet_read_range` / `gsheet_append_row` / `persona_config_get` / `session_context_get` / `raise_supervisor_alert` など MCP カスタムツール全般。
 - 対象外: `bash`（```bash のまま）、説明用 JS スニペット（```js / ``` のまま）。
 - MCP tool 名は**無修飾**でよい（単一 techhive MCP 構成で正常解決される）。
-- toolName は登録済みツールでなければならない（登録の前の機械の検査 = `bundle_validate`・`skill_upsert` の検査が registry 照合する）。
+- toolName は登録済みツールでなければならない（登録前の機械検査で `bundle_validate`・`skill_upsert` が registry 照合する）。
 
 ## 3. Rules 層との分離（横断ルールは system_prompt へ）
 
@@ -104,7 +104,7 @@ THA の MCP エンドポイントを叩く呼び出しは、ただのコード�
 | `<output_format>` | 後段が解析する agent message の固定フォーマット（前置きの雑談を付けない指示）。 |
 | `<error_handling>` | エラー / 対処 の表。 |
 
-## 7. チェックリスト（DB 反映前 = 登録の前の機械の検査（`bundle_validate`・`skill_upsert` の検査）が機械チェックする項目）
+## 7. チェックリスト（DB 反映前に `bundle_validate`・`skill_upsert` が機械チェックする項目）
 
 - [ ] `<skill_id>/SKILL.md` のディレクトリ構成で materialize される
 - [ ] **`bfc_id` がある**（業務スキルは active な L3 コード / infra は `"-"`）
