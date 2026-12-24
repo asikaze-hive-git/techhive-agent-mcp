@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-10T10:22:02.106Z",
+  "generatedAt": "2026-12-24T19:00:53.821Z",
   "sourceVersion": "0.1.0",
   "tools": [
     {
@@ -8,7 +8,7 @@
       "inputSchema": {
         "type": "object",
         "properties": {},
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -27,7 +27,7 @@
             "type": "string"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -54,7 +54,7 @@
           }
         },
         "required": ["query"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -73,7 +73,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -92,7 +92,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -136,12 +136,12 @@
           }
         },
         "required": ["tool_connection_id", "port"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
       "name": "deploy_checklist",
-      "description": "ペルソナの deploy 前チェックリストを返す（ダッシュボード概要タブのデプロイゲートと同一の9条件）。各項目の ok（クリア）/ detail（未クリアの理由）と canDeploy（全クリアか）を返す。deploy できない理由を特定するのに使う。",
+      "description": "ペルソナの deploy 前チェックリストを返す（ダッシュボード概要タブのデプロイゲートと同一の10条件）。各項目の ok（クリア）/ detail（未クリアの理由）と canDeploy（全クリアか）を返す。deploy できない理由を特定するのに使う。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -155,7 +155,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -201,7 +201,7 @@
             "type": "string"
           },
           "execution_contract": {
-            "description": "agent 外のランナー（deployment が managed_agent 以外）の実行契約（runner 入出力）。cron 起動のスキルでは実質必須。",
+            "description": "agent 外のランナー（deployment が managed_agent 以外）の実行契約（runner 入出力）。cron 起動のスキルでは実質必須。定期実行のスキルは、取り消せない送信（候補者へのメール・外部への書き込みなど）を伴わないときだけ irreversible_send: false を書く（managed_agent でも書ける）。書かないスキルは伴うものとして扱い、予定どおりに実行できなかった回・途中で止まった回を自動ではやり直さず、人に渡す。案件の宣言（case: 案件キーの名前と値の形・案件を開く出来事・続きの出来事）を書くと、登録の時点で検査し、不正なら登録しない（managed_agent でも書ける）。",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -247,7 +247,52 @@
           }
         },
         "required": ["persona_id", "skill_id", "skill_type", "content"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "skill_fork",
+      "description": "共通スキル（運営が提供するスキル）を、自分の組織のスキルとして別の skill_id で写す（フォーク）。本文・子ファイル・実行契約を今動いている版のまま写し、写した後は skill_upsert で中身を自分で管理できる。元の共通スキルが直っても写しは変わらない。写しただけでは切り替わらない——返る steps の順に、足す（persona_upsert）→ 名指しを書き換える → 外す（skill_detach）を進め、各段の後に deploy する。写しが既にあるときは steps_only:true で段だけを作り直す。commit:true まで dry-run（写す中身と名指しの一覧を返す）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skill_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "写す元の共通スキルの skill_id"
+          },
+          "target_skill_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "写しの skill_id。組織を表す接頭辞を付ける（例: acme-<元の skill_id>）。写しが使う名前は、同じ名前の共通スキルを後から作れなくする"
+          },
+          "skill_type": {
+            "default": "shared",
+            "description": "写しの種別（既定 shared。ペルソナをまたいで付けられる）",
+            "type": "string",
+            "enum": ["persona_specific", "shared"]
+          },
+          "label": {
+            "description": "写しの題。省略すると空になり、Console では写しの skill_id が題になる",
+            "type": "string"
+          },
+          "steps_only": {
+            "default": false,
+            "description": "写しが既にあるとき、写さずに付け替えの段（steps）と名指しの一覧だけを返す（書き込みはしない）",
+            "type": "boolean"
+          },
+          "commit": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": ["skill_id", "target_skill_id"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -564,7 +609,7 @@
           }
         },
         "required": ["persona"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -583,7 +628,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -621,7 +666,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -673,7 +718,7 @@
           }
         },
         "required": ["tool_id", "display_name", "credentials"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -776,7 +821,7 @@
           }
         },
         "required": ["kind", "name", "purpose"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -883,7 +928,7 @@
           }
         },
         "required": ["kind", "name", "purpose"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1073,7 +1118,7 @@
           }
         },
         "required": ["source"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1107,7 +1152,7 @@
             "maximum": 9007199254740991
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1152,7 +1197,7 @@
           }
         },
         "required": ["scope_key", "model"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1182,7 +1227,7 @@
             "type": "boolean"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1215,7 +1260,7 @@
             "maximum": 9007199254740991
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1253,7 +1298,7 @@
             "pattern": "^[a-z0-9][a-z0-9-]*$"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1272,7 +1317,7 @@
             "type": "string"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1421,7 +1466,7 @@
           }
         },
         "required": ["department", "l2_workflows", "last_saved_at"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1454,7 +1499,7 @@
             "maximum": 9007199254740991
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1746,7 +1791,7 @@
           }
         },
         "required": ["department", "ops", "last_saved_at"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1858,7 +1903,7 @@
             }
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1889,7 +1934,7 @@
             "type": "string"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1916,12 +1961,12 @@
             "additionalProperties": {}
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
       "name": "skill_get",
-      "description": "スキルの本文（SKILL.md）と子ファイル（.py/.yaml 等）を取得する。skill_upsert は全文置換なので、更新前に必ずこれで現行本文を読む。自 org 所有スキルと共有 infra（adapter/system）が対象。",
+      "description": "スキルの本文（SKILL.md）と子ファイル（.py/.yaml 等）を取得する。skill_upsert は全文置換なので、更新前に必ずこれで現行本文を読む。自 org 所有スキルと共有 infra（adapter/system）が対象。自 org 所有スキルでは実行契約（execution_contract。未設定は null）も返す。skill_upsert に execution_contract を渡すと全体が置き換わるので、変える前に必ずこれで今の値を読む。共有 infra のスキルは本文と子ファイルだけを返し、実行契約は返さない（execution_contract_omitted に理由が入る）。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1935,7 +1980,7 @@
           }
         },
         "required": ["skill_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1954,7 +1999,7 @@
           }
         },
         "required": ["skill_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -1984,7 +2029,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2008,7 +2053,7 @@
             "maximum": 180
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2027,7 +2072,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2046,7 +2091,7 @@
           }
         },
         "required": ["skill_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2067,7 +2112,7 @@
           }
         },
         "required": ["session_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2093,7 +2138,7 @@
           }
         },
         "required": ["session_ids"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2162,7 +2207,7 @@
           }
         },
         "required": ["target_type", "title", "body"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2192,7 +2237,7 @@
           }
         },
         "required": ["finding_id", "status"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2214,7 +2259,82 @@
           }
         },
         "required": ["persona_id", "enabled"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "inbound_quarantine_list",
+      "description": "処理が何度も失敗して自動で処理しないよう取り置いた受信メールのうち、まだ処置していないものを一覧する。処置は inbound_quarantine_requeue (原因を直してからもう一度処理させる) か inbound_quarantine_discard (自動では処理しないと決めて閉じる) で行う。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "inbound_quarantine_requeue",
+      "description": "取り置いた受信メールを、回数を数え直してもう一度処理させる (原因を直してから使う)。理由は必須で、記録に残る。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "connection_id": {
+            "type": "string",
+            "description": "一覧が返した connection_id"
+          },
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "一覧が返した message_id"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "処置の理由 (必須。監査の記録に残る)"
+          }
+        },
+        "required": ["connection_id", "message_id", "reason"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "inbound_quarantine_discard",
+      "description": "取り置いた受信メールを、自動では処理しないものとして閉じる (手で対応済み・対応不要と判断したとき)。理由は必須で、記録に残る。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "connection_id": {
+            "type": "string",
+            "description": "一覧が返した connection_id"
+          },
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "一覧が返した message_id"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "処置の理由 (必須。監査の記録に残る)"
+          }
+        },
+        "required": ["connection_id", "message_id", "reason"],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2241,6 +2361,24 @@
           "label": {
             "type": "string"
           },
+          "case_key": {
+            "description": "特定の案件の作業として起動するときに指定する。指定した鍵が起動する作業台の最初の鍵になる。省略時は案件を指定しない従来の起動。",
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "description": "案件キーの名前（ペルソナのスキルが案件キーとして宣言したもの）"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "案件キーの値（宣言した形で検査する）"
+              }
+            },
+            "required": ["key", "value"]
+          },
           "org_id": {
             "type": "string",
             "format": "uuid",
@@ -2252,7 +2390,7 @@
           }
         },
         "required": ["persona_id", "skill_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2277,7 +2415,7 @@
           }
         },
         "required": ["session_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2308,7 +2446,7 @@
           }
         },
         "required": ["skill_id", "version_number"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2327,7 +2465,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2353,7 +2491,7 @@
           }
         },
         "required": ["persona_id", "skill_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2381,7 +2519,7 @@
           }
         },
         "required": ["skill_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     },
     {
@@ -2408,7 +2546,7 @@
           }
         },
         "required": ["persona_id"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
     }
   ]
