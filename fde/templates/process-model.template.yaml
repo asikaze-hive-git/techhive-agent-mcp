@@ -1,6 +1,6 @@
 # 業務モデル テンプレート（成果物中心 / PReP 流）
 # 使い方: fde/draft/<client-slug>/model.yaml にコピーして埋める。
-# 記述規律・検証ルール(R1-R11)は docs/revision-v4/13-process-intake-doctrine.md §5-6 を参照。
+# 記述規律・検証ルール(R1-R11)は fde-process-intake スキルと model_validate の検査に従う。
 # ⚠️ 実データを埋めたファイルはリポジトリにコミットしない（draft/ は gitignore 済み）。
 
 meta:
@@ -36,7 +36,7 @@ products:
     kind: intermediate # intermediate | milestone | final
     params: [] # ヒアリングで実物から書き写す
     pii: false # true なら保持・スクラブ方針必須 (R8)
-    retention_policy: "" # pii=true のとき必須 (R8)。10-data-retention.md 準拠の保持・スクラブ方針
+    retention_policy: "" # 保持・スクラブ方針 (pii: true のとき必須, R8)
     sot: spreadsheet # spreadsheet | saas | paper | tribal | none
     owner: A1
     confidence: high # high | low。low は R10 が質問化する

@@ -5,7 +5,7 @@ description: クライアントの粗いヒアリング資料から、成果物�
 
 # FDE Process Intake — 成果物中心・上流工程スキル
 
-> 方法論の SoT は [`13-process-intake-doctrine.md`](../../../../docs/revision-v4/13-process-intake-doctrine.md)。本スキルはその実行手順版。
+> 本スキルは成果物中心の上流工程（[`fde/CLAUDE.md`](../../../CLAUDE.md) §2–§3）の実行手順版。
 > 全フェーズの作業ファイルは `fde/draft/<client-slug>/` に置く（gitignore 済み。**リポジトリにコミットしない**）。
 > **モデルの正本は DB の `業務モデル`**（append-only・version 付き）。手元の model.yaml は作業コピーで、ループの区切りごとに `process_model_upsert`（FDE MCP）で確定登録する。作業再開時は `process_model_get` で最新版を取る。
 
@@ -37,7 +37,7 @@ description: クライアントの粗いヒアリング資料から、成果物�
 
 ## Phase 2 — 整合性検証（決定論）→ 質問リスト生成
 
-model.yaml を JSON 化して FDE MCP の **`model_validate`** ツールに渡す（検証コードは `apps/src/lib/process-model/validate.ts`。自分の目視でチェックを代替しない）。違反は NG（モデル修正必須）/ ASK（質問リスト行き）:
+model.yaml を JSON 化して FDE MCP の **`model_validate`** ツールに渡す（検証は `model_validate` の側で行う。自分の目視でチェックを代替しない）。違反は NG（モデル修正必須）/ ASK（質問リスト行き）:
 
 | # | ルール | 種別 |
 |:--|:--|:--|
@@ -77,7 +77,7 @@ ASK 違反は `draft/<client-slug>/questions.md` に変換する。各行は **�
 1. **責任集中 / 単一障害点**: 1 actor に process が集中していないか。その人が休むと止まる業務はどれか。
 2. **滞留点**: 同期関係（揃うまで待つ束ね）の箇所 = 滞留アラート（aggregate_notify）の設計候補。
 3. **インサイト起因リスク**: duty と insight の乖離箇所。ToBe で Rules に昇格させる候補を列挙。
-4. **PII フラグ**: `pii: true` の product 全件に保持・スクラブ方針を付与（[10-data-retention.md](../../../../docs/revision-v4/10-data-retention.md) 準拠）。
+4. **PII フラグ**: `pii: true` の product 全件に保持・スクラブ方針を付与。
 5. **Backward 検証の完走記録**: final product ごとに逆走パスを残す。
 
 **完了条件**: PII 全件に方針付与済み。ボトルネック（最大の障害の根本原因）を 1 つ特定して明記した。
@@ -132,6 +132,6 @@ ASK 違反は `draft/<client-slug>/questions.md` に変換する。各行は **�
 | 状況 | 挙動 |
 |:--|:--|
 | 素材が少なすぎて Phase 1 が埋まらない | 止まらず、埋まった範囲で Phase 2 へ。質問リストが「初回ヒアリングの台本」になる |
-| BFC 分類にどうしても当たらない process | 暫定 bfc なし + `risk_tier: confirm` 固定で先へ。#577 に分類追加候補としてメモ |
+| BFC 分類にどうしても当たらない process | 暫定 bfc なし + `risk_tier: confirm` 固定で先へ。分類の追加の候補として運営に伝える |
 | クライアントが提案書の一部のみ合意 | 合意済み process だけで Phase 5 へ。未合意分は model.yaml に `status: on_hold` を付けて温存 |
 | 実データをリポジトリにコミットしそうになった | draft/ 以外に置かない。既にコミットした場合は履歴からの除去を開発者に相談（push 前なら reset） |

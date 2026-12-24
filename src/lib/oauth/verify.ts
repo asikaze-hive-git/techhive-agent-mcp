@@ -1,7 +1,7 @@
 /**
  * OAuth アクセストークン検証（Supabase OAuth 2.1 Server が発行した user JWT）。
  *
- * apps 側 `verifyOAuthToken`（src/lib/agent-registry/user-client.ts）と同一ロジックを
+ * apps 側 `verifyOAuthToken` と同一ロジックを
  * 公開エッジに移植したもの。JWKS で非対称鍵検証するだけで、秘密は不要。
  * ここでの検証は 401 を正しく返すための「軽検証」。認可の正本は apps 側 dispatch が
  * 同じ Bearer を RLS-as-user で再評価する。

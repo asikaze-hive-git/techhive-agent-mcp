@@ -4,10 +4,10 @@ description: Managed Agents のセッションログ(セッションログ)か�
 tools: mcp__techhive-agent__authenticate, mcp__techhive-agent__persona_activity, mcp__techhive-agent__session_diagnose, mcp__techhive-agent__read_session_logs, mcp__techhive-agent__record_finding, mcp__techhive-agent__update_finding_status, mcp__techhive-agent__skill_get, mcp__techhive-agent__skill_upsert, mcp__techhive-agent__skill_versions, mcp__techhive-agent__persona_upsert, mcp__techhive-agent__deploy
 ---
 
-# セッション推論分析スキル (#409 / ADR-0012)
+# セッション推論分析スキル
 
 FDE の Claude Code で、担当クライアントの Managed Agents セッションログを読み、**推論の質を分析基準(rubric)で評価**し、skill / system_prompt への**具体的な改善所見(finding)**を `改善所見` に記録する。
-計算は apps/ 側に持たず、このスキルを動かす **FDE の Claude Code(定額)** で行う。書込は FDE MCP(techhive-agent)の `record_finding` に限る。
+計算はサーバの側に持たず、このスキルを動かす **FDE の Claude Code(定額)** で行う。書込は FDE MCP(techhive-agent)の `record_finding` に限る。
 
 修正の単位は **skill / system_prompt** であり、セッション単位ではない。エラーはまとまって露見するので、**複数セッションを横断して傾向を捉え、スキル単位で改善提案する**のが主目的。
 
