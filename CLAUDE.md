@@ -41,7 +41,7 @@ Claude ──OAuth2.1(Supabase, DCR/PKCE)──▶ /mcp (route.ts)
 （依存の版で入力スキーマの形が変わる）。
 
 1. 本体で `pnpm manifest:public:check` を走らせ、ずれを確かめる（比べる先の既定はこのリポジトリの `main` の `tools-manifest.json`）。
-   終了コードは 0 = ずれなし / 1 = ずれあり / 2 = 確かめられなかった（**2 は「ずれなし」ではない**）。0 なら何もしない
+   終了コードは 0 = ずれなし / 1 = ずれあり / 2 = 確かめられなかった（**2 は「ずれなし」ではない**）。0 なら何もしない。2 なら数分おいて取り直す
 2. 1 なら、本体で `pnpm manifest:public -- --out <このリポジトリの作業ツリー>/tools-manifest.json` を走らせて書き出す
 3. このリポジトリで `pnpm exec biome format --write tools-manifest.json` を掛け、`feat/manifest-sync-<日付>` のブランチで
    `main` 宛ての PR を出す。差分は `tools-manifest.json` だけにし、本文に作った本体の版（sha）と check の一覧を書く
@@ -49,7 +49,7 @@ Claude ──OAuth2.1(Supabase, DCR/PKCE)──▶ /mcp (route.ts)
    `pnpm manifest:public:check -- --against <PR のブランチの tools-manifest.json>` を走らせ、0 を確かめてから取り込む。
    0 でなければ（PR を出した後に本体の本番が進んだ・戻った）、取り込まずに 2 から作り直す
 
-`tools-manifest.json` を手で書き換えない。書き換える PR も、取り込む前に 4 の check を通す。
+`tools-manifest.json` は手で書き換えない。`tools-manifest.json` を変える PR は、どれも取り込む前に 4 の check を通す。
 
 **`pnpm generate:manifest`（`FDE_MANIFEST_URL` と `FDE_DISPATCH_SECRET` で本番の口を叩いて取ってくる）は使わない。**
 共有シークレットを手元に持ち出すことになるため。上の道具なら秘密なしで作れる。
