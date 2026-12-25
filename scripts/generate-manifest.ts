@@ -1,12 +1,12 @@
 /**
- * tools-manifest.json 再生成スクリプト（freee-mcp の generate:references と同じ発想）。
+ * tools-manifest.json 再生成スクリプト（旧手順。通常は使わない）。
  *
  * バックエンドの権威レジストリ (`GET .../manifest`) から、ツールの名前 / 説明 /
- * 入力スキーマ（JSON Schema）を取得して公開契約として commit する。
- * 実装・秘密は取得しない（スキーマだけ）。返される内容は配信元で整形済みのため、
- * このスクリプトは取得してそのまま書き出すだけで、加工は一切行わない。
+ * 入力スキーマ（JSON Schema）を取得して書き出す。共有シークレットで本番の口を叩くため、
+ * いまは使わない。manifest は非公開の本体リポジトリの道具 `manifest:public` で作る
+ * （手順は CLAUDE.md「ツールマニフェストの更新」）。
  *
- * 使い方:
+ * 使い方（旧）:
  *   FDE_MANIFEST_URL=... FDE_DISPATCH_SECRET=... pnpm generate:manifest
  */
 import { writeFile } from "node:fs/promises"

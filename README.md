@@ -54,7 +54,7 @@ proprietary なビジネスロジック・秘密（暗号鍵 / API キー / serv
 | `src/lib/mcp/server.ts` | 低レベル MCP Server（マニフェストから tools/list、tools/call は委譲） |
 | `src/lib/mcp/dispatch.ts` | 非公開 dispatch への転送 |
 | `src/lib/oauth/verify.ts` | Supabase OAuth トークンの JWKS 検証 |
-| `tools-manifest.json` | ツールの公開契約（名前 / 説明 / 入力スキーマ）。`pnpm generate:manifest` で再生成 |
+| `tools-manifest.json` | ツールの公開契約（名前 / 説明 / 入力スキーマ）。非公開の本体の道具 `manifest:public` で作り直す（手順は [CLAUDE.md](./CLAUDE.md)「ツールマニフェストの更新」） |
 | `fde/` | FDE 作業フォルダ（テンプレ + スキル）。`fde/draft/` は機密のため git 追跡外 |
 
 ## 開発
