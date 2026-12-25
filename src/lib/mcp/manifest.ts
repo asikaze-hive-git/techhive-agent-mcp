@@ -2,11 +2,11 @@
  * ツールマニフェスト（公開契約）。
  *
  * 実装は apps 側に据え置き、公開エッジは「ツールの名前 / 説明 / 入力スキーマ（JSON Schema）」
- * だけを持つ。この JSON は apps の権威レジストリから `pnpm generate:manifest` で再生成し
- * commit するスナップショット（freee-mcp の generate:references と同じ発想）。
+ * だけを持つ。この JSON は apps の権威レジストリから作って commit するスナップショット
+ * （freee-mcp の generate:references と同じ発想）。
  *
- * ⚠️ Phase 1 時点では下記はプレースホルダ。Phase 2 で apps の
- * `/api/internal/fde/manifest` から実際の 43 ツールを流し込む。
+ * 作り直すのは非公開の本体リポジトリの道具 `manifest:public` で、apps の本番リリースの後にそろえる。
+ * 手順は CLAUDE.md「ツールマニフェストの更新」。`pnpm generate:manifest` は使わない。
  */
 import manifestJson from "../../../tools-manifest.json" with { type: "json" }
 
