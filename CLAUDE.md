@@ -44,10 +44,10 @@ Claude ──OAuth2.1(Supabase, DCR/PKCE)──▶ /mcp (route.ts)
    終了コードは 0 = ずれなし / 1 = ずれあり / 2 = 確かめられなかった（**2 は「ずれなし」ではない**）。0 なら何もしない。2 なら数分おいて取り直す
 2. 1 なら、本体で `pnpm manifest:public -- --out <このリポジトリの作業ツリー>/tools-manifest.json` を走らせて書き出す
 3. このリポジトリで `pnpm exec biome format --write tools-manifest.json` を掛け、`feat/manifest-sync-<日付>` のブランチで
-   `main` 宛ての PR を出す。差分は `tools-manifest.json` だけにし、本文に作った本体の版（sha）と check の一覧を書く
+   `main` 宛ての PR を出す。差分は `tools-manifest.json` だけにし、本文に作った本体の版（sha）・その版の本番デプロイ（GitHub の deployments の `Production` の記録）・check の一覧を書く
 4. **取り込む直前に**、その時点で本番に出ている本体の版で
    `pnpm manifest:public:check -- --against <PR のブランチの tools-manifest.json>` を走らせ、0 を確かめてから取り込む。
-   0 でなければ（PR を出した後に本体の本番が進んだ・戻った）、取り込まずに 2 から作り直す
+   1 なら（PR を出した後に本体の本番が進んだ・戻った）、取り込まずに 2 から作り直す。2 なら取り込まずに、数分おいて確かめ直す
 
 `tools-manifest.json` は手で書き換えない。`tools-manifest.json` を変える PR は、どれも取り込む前に 4 の check を通す。
 
